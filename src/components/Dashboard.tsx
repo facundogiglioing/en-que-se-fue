@@ -3,7 +3,8 @@
 import {
   CalendarDays,
   Check,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   Pencil,
 } from "lucide-react";
@@ -137,26 +138,34 @@ function PaymentRow({
   );
 
   return (
-    <tr className="grid grid-cols-[minmax(0,1fr)_auto] items-center border-t border-slate-100 text-sm sm:table-row">
+    <tr className="grid grid-cols-[minmax(0,1fr)_auto] items-center border-b border-slate-100 text-sm hover:bg-slate-50/60 sm:table-row sm:h-8 sm:text-xs">
       <th
         scope="row"
-        className="col-span-2 px-4 pt-4 pb-2 text-left font-normal sm:px-5 sm:py-4"
+        className="col-span-2 px-3 pt-3 pb-1 text-left font-normal sm:py-0.5"
       >
-        <div className="flex items-center gap-3">
-          <span className="hidden rounded-lg bg-slate-50 p-2 text-slate-400 sm:block">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="shrink-0 text-slate-400">
             {row.type === "card" ? (
               <CreditCard size={16} />
             ) : (
               <CategoryIcon category={row.detail} size={16} />
             )}
           </span>
-          <div>
-            <span className="font-semibold text-slate-800">{row.name}</span>
-            <p className="mt-1 text-xs text-slate-400">{row.detail}</p>
+          <div className="min-w-0">
+            <span
+              title={row.name}
+              className="block truncate font-semibold text-slate-800 sm:max-w-52"
+            >
+              {row.name}
+            </span>
+            <p className="text-xs text-slate-400 sm:hidden">{row.detail}</p>
           </div>
         </div>
       </th>
-      <td className="col-span-2 px-4 pb-2 text-xs sm:px-3 sm:py-4">
+      <td className="hidden px-3 py-0.5 text-slate-500 sm:table-cell">
+        {row.detail}
+      </td>
+      <td className="col-span-2 px-3 pb-1 text-xs sm:py-0.5">
         <span className="mr-2 font-medium text-slate-400 sm:hidden">
           Código de pago
         </span>
@@ -164,8 +173,9 @@ function PaymentRow({
           <button
             type="button"
             aria-label={`Copiar código de pago de ${row.name}`}
+            title={row.paymentCode}
             onClick={copyPaymentCode}
-            className="break-all text-left font-mono text-slate-700 underline decoration-transparent underline-offset-2 transition hover:text-primary-text hover:decoration-current"
+            className="max-w-40 truncate text-left align-middle font-mono text-slate-700 underline decoration-transparent underline-offset-2 transition hover:text-primary-text hover:decoration-current"
           >
             {row.paymentCode}
           </button>
@@ -183,12 +193,14 @@ function PaymentRow({
           </span>
         )}
       </td>
-      <td
-        className={`px-4 py-2 whitespace-nowrap text-xs sm:px-3 sm:py-4 ${!row.isPaid && !isProjection && !noDebt && row.dueDay <= today ? "font-semibold text-danger-text" : "text-slate-500"}`}
-      >
-        {dueLabel}
+      <td className="px-3 py-1 whitespace-nowrap text-xs sm:py-0.5">
+        <span
+          className={`inline-block rounded px-1.5 py-0.5 ${!row.isPaid && !isProjection && !noDebt && row.dueDay <= today ? "bg-red-50 font-medium text-danger-text" : "text-slate-500"}`}
+        >
+          {dueLabel}
+        </span>
       </td>
-      <td className="px-4 py-2 text-right whitespace-nowrap sm:px-3 sm:py-4">
+      <td className="px-3 py-1 text-right whitespace-nowrap sm:py-0.5">
         {editing && !row.isPaid && !isProjection ? (
           <input
             aria-label={`Monto a pagar de ${row.name}`}
@@ -208,7 +220,7 @@ function PaymentRow({
                 confirm();
               }
             }}
-            className="w-32 rounded-lg border border-slate-200 px-2 py-2 text-right font-mono text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            className="w-28 rounded border border-slate-200 px-2 py-1 text-right font-mono text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
           />
         ) : (
           <span className="font-mono font-semibold text-slate-800">
@@ -228,25 +240,25 @@ function PaymentRow({
           </button>
         )}
       </td>
-      <td className="px-4 pt-2 pb-4 text-xs whitespace-nowrap sm:px-3 sm:py-4">
+      <td className="px-3 pt-1 pb-3 text-xs whitespace-nowrap sm:py-0.5">
         {row.isPaid ? (
-          <span className="inline-flex items-center gap-1 text-success-text">
-            <Check size={14} /> Pagado
+          <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-success-text">
+            <Check size={12} /> Pagado
           </span>
         ) : (
-          <span className="text-slate-400">
+          <span className="rounded bg-slate-50 px-1.5 py-0.5 text-slate-500">
             {isProjection ? "Proyectado" : noDebt ? "Sin deuda" : "Pendiente"}
           </span>
         )}
       </td>
-      <td className="px-4 pt-2 pb-4 text-right sm:px-5 sm:py-4">
+      <td className="px-3 pt-1 pb-3 text-right sm:py-0.5">
         {row.isPaid ? (
           <button
             type="button"
             onClick={onManage}
-            className="text-xs font-medium text-slate-500 underline-offset-4 hover:underline"
+            className="whitespace-nowrap rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
-            Gestionar pago
+            Gestionar
           </button>
         ) : !isProjection && !noDebt ? (
           <button
@@ -254,7 +266,7 @@ function PaymentRow({
             onClick={confirm}
             disabled={pending || !validAmount}
             aria-label={`Confirmar pago de ${row.name}`}
-            className="whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-success-text transition hover:bg-success disabled:cursor-not-allowed disabled:opacity-50"
+            className="whitespace-nowrap rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-success-text transition hover:bg-success disabled:cursor-not-allowed disabled:opacity-50"
           >
             {pending ? "Guardando..." : "Confirmar pago"}
           </button>
@@ -275,10 +287,30 @@ export function Dashboard(props: Props) {
   const [view, setView] = useState<"operational" | "annual">("operational");
   const [nextMonth, setNextMonth] = useState(false);
   const [filter, setFilter] = useState<Filter>("pending");
-  const [collapsed, setCollapsed] = useState<Set<MonthlyPayment["type"]>>(
-    new Set(),
-  );
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12);
+  const tableContainer = useRef<HTMLDivElement>(null);
   const [modalData, setModalData] = useState<ModalData | null>(null);
+  useEffect(() => {
+    if (view !== "operational") return;
+    const container = tableContainer.current;
+    if (!container) return;
+
+    const observer = new ResizeObserver(() => {
+      if (window.matchMedia("(min-width: 640px)").matches) {
+        const header = container.querySelector("thead");
+        if (!header) return;
+        const availableHeight =
+          container.clientHeight - header.getBoundingClientRect().height;
+        // Match the compact sm:h-8 rows.
+        setPageSize(Math.max(1, Math.floor(availableHeight / 32)));
+      } else {
+        setPageSize(12);
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [view]);
   const period = shiftMonthYear(
     props.currentMonthIdx,
     props.currentYear,
@@ -289,26 +321,13 @@ export function Dashboard(props: Props) {
   const filtered = rows.filter(
     (row) => filter === "all" || (filter === "paid" ? row.isPaid : !row.isPaid),
   );
-  const groups = (["expense", "card"] as const)
-    .map((type) => ({
-      type,
-      rows: filtered.filter((row) => row.type === type),
-    }))
-    .filter((group) => group.rows.length > 0)
-    .sort(
-      (a, b) =>
-        Math.min(
-          32,
-          ...a.rows.filter((row) => !row.isPaid).map((row) => row.dueDay),
-        ) -
-        Math.min(
-          32,
-          ...b.rows.filter((row) => !row.isPaid).map((row) => row.dueDay),
-        ),
-    );
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const firstRow = (currentPage - 1) * pageSize;
+  const visibleRows = filtered.slice(firstRow, firstRow + pageSize);
   return (
     <div className="flex h-full min-h-0 flex-col text-slate-800">
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border-primary px-5 pt-4 sm:px-8">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border-primary px-4 pt-3">
         <Tabs
           id="dashboard"
           label="Vistas del tablero"
@@ -348,9 +367,9 @@ export function Dashboard(props: Props) {
           role="tabpanel"
           id="dashboard-panel-operational"
           aria-labelledby="dashboard-tab-operational"
-          className="min-h-0 flex-1 overflow-y-auto bg-slate-50/50 px-5 pt-0 pb-5 sm:px-8 sm:pt-0 sm:pb-6"
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-slate-50/50 p-3 sm:overflow-hidden"
         >
-          <div className="-mx-5 grid gap-0 divide-y divide-slate-200 border-b border-slate-200 bg-white sm:-mx-8 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="grid shrink-0 gap-2 sm:grid-cols-3">
             {[
               {
                 label: "Total del mes",
@@ -371,177 +390,187 @@ export function Dashboard(props: Props) {
                 color: "text-primary-text",
               },
             ].map((kpi) => (
-              <div key={kpi.label} className="px-5 py-4 sm:px-8 sm:py-5">
+              <div
+                key={kpi.label}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 sm:block"
+              >
                 <p className="text-xs font-medium text-slate-500">
                   {kpi.label}
                 </p>
                 <p
-                  className={`mt-3 font-mono text-xl font-bold tracking-tight lg:text-2xl ${kpi.color}`}
+                  className={`col-start-2 row-span-2 row-start-1 font-mono text-lg font-bold tracking-tight sm:mt-1 lg:text-xl ${kpi.color}`}
                 >
                   {formatDashboardMoney(kpi.amount)}
                 </p>
-                <p className="mt-2 text-xs text-slate-400">{kpi.detail}</p>
+                <p className="text-xs text-slate-400 sm:mt-1">{kpi.detail}</p>
               </div>
             ))}
           </div>
-          <div className="my-5 text-sm text-slate-500" aria-live="polite">
-            {totals.unknownCount > 0 && (
-              <p className="mt-1 text-xs text-amber-700">
-                {totals.unknownCount} concepto(s) sin monto. Los totales son
-                parciales hasta completarlos.
-              </p>
-            )}
-          </div>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold">Gastos del mes</h3>
-            <div className="flex flex-wrap items-center gap-2">
-              <div
-                className="flex rounded-lg border border-slate-200 bg-white p-1"
-                role="group"
-                aria-label="Mes a consultar"
-              >
-                {[
-                  { next: false, label: "Mes actual" },
-                  { next: true, label: "Próximo mes" },
-                ].map((item) => (
-                  <button
-                    type="button"
-                    key={item.label}
-                    aria-pressed={nextMonth === item.next}
-                    onClick={() => setNextMonth(item.next)}
-                    className={`rounded-md px-3 py-2 text-xs font-semibold ${nextMonth === item.next ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-50"}`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              <div
-                className="flex gap-1 rounded-lg bg-slate-100 p-1"
-                role="group"
-                aria-label="Filtrar pagos"
-              >
-                {filters.map((item) => (
-                  <button
-                    type="button"
-                    key={item.id}
-                    aria-pressed={filter === item.id}
-                    onClick={() => setFilter(item.id)}
-                    className={`rounded-md px-3 py-2 text-xs font-semibold ${filter === item.id ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+          {totals.unknownCount > 0 && (
+            <p role="status" className="shrink-0 text-xs text-amber-700">
+              {totals.unknownCount} concepto(s) sin monto. Los totales son
+              parciales hasta completarlos.
+            </p>
+          )}
+          <div className="flex min-h-80 flex-1 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white sm:min-h-0">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
+              <h3 className="text-sm font-semibold">
+                Gastos del mes{" "}
+                <span className="font-normal text-slate-400">
+                  ({rows.length})
+                </span>
+              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  className="flex rounded-lg border border-slate-200 bg-white p-1"
+                  role="group"
+                  aria-label="Mes a consultar"
+                >
+                  {[
+                    { next: false, label: "Mes actual" },
+                    { next: true, label: "Próximo mes" },
+                  ].map((item) => (
+                    <button
+                      type="button"
+                      key={item.label}
+                      aria-pressed={nextMonth === item.next}
+                      onClick={() => {
+                        setNextMonth(item.next);
+                        setPage(1);
+                        tableContainer.current?.scrollTo(0, 0);
+                      }}
+                      className={`rounded px-2 py-1 text-xs font-semibold ${nextMonth === item.next ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-50"}`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="flex gap-1 rounded-lg bg-slate-100 p-1"
+                  role="group"
+                  aria-label="Filtrar pagos"
+                >
+                  {filters.map((item) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      aria-pressed={filter === item.id}
+                      onClick={() => {
+                        setFilter(item.id);
+                        setPage(1);
+                        tableContainer.current?.scrollTo(0, 0);
+                      }}
+                      className={`rounded px-2 py-1 text-xs font-semibold ${filter === item.id ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="-mx-5 divide-y divide-slate-200 border-y border-slate-200 bg-white sm:-mx-8">
-            {groups.map((group) => {
-              const isCollapsed = collapsed.has(group.type);
-              return (
-                <section key={group.type} className="overflow-hidden bg-white">
-                  <button
-                    type="button"
-                    aria-expanded={!isCollapsed}
-                    aria-controls={`payments-${group.type}`}
-                    onClick={() =>
-                      setCollapsed((previous) => {
-                        const updated = new Set(previous);
-                        if (updated.has(group.type)) updated.delete(group.type);
-                        else updated.add(group.type);
-                        return updated;
-                      })
-                    }
-                    className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
-                  >
-                    <span className="text-sm font-semibold">
-                      {group.type === "expense"
-                        ? "Gastos fijos y servicios"
-                        : "Tarjetas de crédito"}{" "}
-                      <span className="ml-2 font-normal text-slate-400">
-                        ({group.rows.length})
-                      </span>
-                    </span>
-                    <ChevronDown
-                      size={16}
-                      className={`text-slate-400 transition ${isCollapsed ? "-rotate-90" : ""}`}
-                    />
-                  </button>
-                  {!isCollapsed && (
-                    <div
-                      id={`payments-${group.type}`}
-                      className="overflow-x-auto"
+            <div ref={tableContainer} className="min-h-0 flex-1 overflow-auto">
+              <table className="block w-full text-left sm:table">
+                <caption className="sr-only">
+                  Gastos y tarjetas de {periodLabel(period.month, period.year)}
+                </caption>
+                <thead className="hidden h-8 bg-slate-50 text-xs text-slate-500 sm:sticky sm:top-0 sm:z-10 sm:table-header-group">
+                  <tr>
+                    <th scope="col" className="px-3 py-2 font-medium">
+                      Concepto
+                    </th>
+                    <th scope="col" className="px-3 py-2 font-medium">
+                      Categoría / Banco
+                    </th>
+                    <th scope="col" className="px-3 py-2 font-medium">
+                      Código de pago
+                    </th>
+                    <th scope="col" className="px-3 py-2 font-medium">
+                      Vencimiento
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-2 text-right font-medium"
                     >
-                      <table className="block w-full text-left sm:table">
-                        <caption className="sr-only">
-                          {group.type === "expense"
-                            ? "Gastos fijos"
-                            : "Tarjetas"}{" "}
-                          de {periodLabel(period.month, period.year)}
-                        </caption>
-                        <thead className="sr-only border-t border-slate-100 bg-slate-50/70 text-xs text-slate-400 sm:not-sr-only">
-                          <tr>
-                            <th scope="col" className="px-5 py-3 font-medium">
-                              Concepto
-                            </th>
-                            <th scope="col" className="px-3 py-3 font-medium">
-                              Código de pago
-                            </th>
-                            <th scope="col" className="px-3 py-3 font-medium">
-                              Vencimiento / Día
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-right font-medium"
-                            >
-                              Monto
-                            </th>
-                            <th scope="col" className="px-3 py-3 font-medium">
-                              Estado
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-5 py-3 text-right font-medium"
-                            >
-                              Acción
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="block sm:table-row-group">
-                          {group.rows.map((row) => (
-                            <PaymentRow
-                              key={`${period.year}-${period.month}-${row.key}-${row.isPaid}-${row.amount}`}
-                              row={row}
-                              month={period.month}
-                              year={period.year}
-                              today={props.currentDay}
-                              isProjection={nextMonth}
-                              onManage={() =>
-                                setModalData(
-                                  paymentModalData(
-                                    row,
-                                    period.month,
-                                    period.year,
-                                  ),
-                                )
-                              }
-                            />
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </section>
-              );
-            })}
-            {groups.length === 0 && (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-white px-5 py-12 text-center text-sm text-slate-500">
-                {rows.length === 0
-                  ? "Todavía no hay gastos ni consumos de tarjetas para este mes."
-                  : filter === "pending"
-                    ? "Todo al día. No quedan pagos pendientes."
-                    : "No hay pagos para este filtro."}
-              </div>
-            )}
+                      Monto
+                    </th>
+                    <th scope="col" className="px-3 py-2 font-medium">
+                      Estado
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-2 text-right font-medium"
+                    >
+                      Acción
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="block sm:table-row-group">
+                  {visibleRows.map((row) => (
+                    <PaymentRow
+                      key={`${period.year}-${period.month}-${row.key}-${row.isPaid}-${row.amount}`}
+                      row={row}
+                      month={period.month}
+                      year={period.year}
+                      today={props.currentDay}
+                      isProjection={nextMonth}
+                      onManage={() =>
+                        setModalData(
+                          paymentModalData(row, period.month, period.year),
+                        )
+                      }
+                    />
+                  ))}
+                </tbody>
+              </table>
+              {filtered.length === 0 && (
+                <div className="px-5 py-12 text-center text-sm text-slate-500">
+                  {rows.length === 0
+                    ? "Todavía no hay gastos ni consumos de tarjetas para este mes."
+                    : filter === "pending"
+                      ? "Todo al día. No quedan pagos pendientes."
+                      : "No hay pagos para este filtro."}
+                </div>
+              )}
+            </div>
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200 px-3 py-1.5 text-xs text-slate-500">
+              <span aria-live="polite">
+                {filtered.length === 0
+                  ? "0 conceptos"
+                  : `${firstRow + 1}–${Math.min(firstRow + pageSize, filtered.length)} de ${filtered.length} conceptos`}
+              </span>
+              <nav
+                aria-label="Páginas de gastos"
+                className="flex items-center gap-2"
+              >
+                <button
+                  type="button"
+                  aria-label="Página anterior"
+                  disabled={currentPage === 1}
+                  onClick={() => {
+                    setPage(currentPage - 1);
+                    tableContainer.current?.scrollTo(0, 0);
+                  }}
+                  className="rounded border border-slate-200 p-1 hover:bg-slate-50 disabled:opacity-30"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <span>
+                  {currentPage} / {pageCount}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Página siguiente"
+                  disabled={currentPage === pageCount}
+                  onClick={() => {
+                    setPage(currentPage + 1);
+                    tableContainer.current?.scrollTo(0, 0);
+                  }}
+                  className="rounded border border-slate-200 p-1 hover:bg-slate-50 disabled:opacity-30"
+                >
+                  <ChevronRight size={14} />
+                </button>
+              </nav>
+            </div>
           </div>
         </section>
       )}
