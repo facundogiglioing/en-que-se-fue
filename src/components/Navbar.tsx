@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Home, Landmark, Settings, Wallet } from "lucide-react";
+import { CreditCard, Home, Landmark, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_ITEMS } from "@/lib/navigation";
@@ -11,7 +11,6 @@ const icons = {
   home: Home,
   income: Wallet,
   cards: CreditCard,
-  expenses: Settings,
   loan: Landmark,
 };
 

@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CreditCard,
   Pencil,
+  Plus,
 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { confirmCardPayment } from "@/actions/cardPayment";
@@ -19,7 +20,9 @@ import {
   type MonthlyPayment,
 } from "@/lib/dashboard";
 import { shiftMonthYear } from "@/lib/utils";
+import type { Expense } from "@/types";
 import { CategoryIcon } from "./CategoryIcon";
+import { ExpenseModal } from "./ExpenseModal";
 import {
   type ModalData,
   PaymentConfirmModal,
@@ -55,6 +58,8 @@ function PaymentRow({
   today,
   isProjection,
   onManage,
+  expense,
+  onEditExpense,
 }: {
   row: MonthlyPayment;
   month: number;
@@ -62,6 +67,8 @@ function PaymentRow({
   today: number;
   isProjection: boolean;
   onManage: () => void;
+  expense?: Expense;
+  onEditExpense: (expense: Expense) => void;
 }) {
   const [editing, setEditing] = useState(row.amount === null);
   const [amount, setAmount] = useState(row.amount?.toFixed(2) ?? "");
@@ -252,27 +259,40 @@ function PaymentRow({
         )}
       </td>
       <td className="px-3 pt-1 pb-3 text-right sm:py-0.5">
-        {row.isPaid ? (
-          <button
-            type="button"
-            onClick={onManage}
-            className="whitespace-nowrap rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
-          >
-            Gestionar
-          </button>
-        ) : !isProjection && !noDebt ? (
-          <button
-            type="button"
-            onClick={confirm}
-            disabled={pending || !validAmount}
-            aria-label={`Confirmar pago de ${row.name}`}
-            className="whitespace-nowrap rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-success-text transition hover:bg-success disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {pending ? "Guardando..." : "Confirmar pago"}
-          </button>
-        ) : (
-          <span className="text-slate-300">—</span>
-        )}
+        <div className="flex items-center justify-end gap-1">
+          {expense && (
+            <button
+              type="button"
+              aria-label={`Editar gasto fijo ${expense.name}`}
+              title="Editar gasto fijo"
+              onClick={() => onEditExpense(expense)}
+              className="rounded border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50"
+            >
+              <Pencil size={13} />
+            </button>
+          )}
+          {row.isPaid ? (
+            <button
+              type="button"
+              onClick={onManage}
+              className="whitespace-nowrap rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            >
+              Gestionar
+            </button>
+          ) : !isProjection && !noDebt ? (
+            <button
+              type="button"
+              onClick={confirm}
+              disabled={pending || !validAmount}
+              aria-label={`Confirmar pago de ${row.name}`}
+              className="whitespace-nowrap rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-success-text transition hover:bg-success disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {pending ? "Guardando..." : "Confirmar pago"}
+            </button>
+          ) : (
+            <span className="text-slate-300">—</span>
+          )}
+        </div>
         {error && (
           <p role="alert" className="mt-2 max-w-56 text-xs text-danger-text">
             {error}
@@ -291,6 +311,9 @@ export function Dashboard(props: Props) {
   const [pageSize, setPageSize] = useState(12);
   const tableContainer = useRef<HTMLDivElement>(null);
   const [modalData, setModalData] = useState<ModalData | null>(null);
+  const [expenseModal, setExpenseModal] = useState<{
+    expense?: Expense;
+  } | null>(null);
   useEffect(() => {
     if (view !== "operational") return;
     const container = tableContainer.current;
@@ -338,10 +361,19 @@ export function Dashboard(props: Props) {
           value={view}
           onChange={setView}
         />
-        <span className="flex items-center gap-2 pb-3 text-xs text-slate-500">
-          <CalendarDays size={16} /> {props.currentDay} de{" "}
-          {periodLabel(props.currentMonthIdx, props.currentYear)}
-        </span>
+        <div className="flex flex-wrap items-center gap-3 pb-3">
+          <span className="flex items-center gap-2 text-xs text-slate-500">
+            <CalendarDays size={16} /> {props.currentDay} de{" "}
+            {periodLabel(props.currentMonthIdx, props.currentYear)}
+          </span>
+          <button
+            type="button"
+            onClick={() => setExpenseModal({})}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+          >
+            <Plus size={14} /> Nuevo gasto fijo
+          </button>
+        </div>
       </div>
 
       {view === "annual" ? (
@@ -513,6 +545,14 @@ export function Dashboard(props: Props) {
                       year={period.year}
                       today={props.currentDay}
                       isProjection={nextMonth}
+                      expense={
+                        row.type === "expense"
+                          ? props.expenses.find(
+                              (expense) => expense.id === row.entityId,
+                            )
+                          : undefined
+                      }
+                      onEditExpense={(expense) => setExpenseModal({ expense })}
                       onManage={() =>
                         setModalData(
                           paymentModalData(row, period.month, period.year),
@@ -578,6 +618,12 @@ export function Dashboard(props: Props) {
         <PaymentConfirmModal
           data={modalData}
           onClose={() => setModalData(null)}
+        />
+      )}
+      {expenseModal && (
+        <ExpenseModal
+          expense={expenseModal.expense}
+          onClose={() => setExpenseModal(null)}
         />
       )}
     </div>

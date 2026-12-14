@@ -13,12 +13,6 @@ export const NAV_ITEMS = [
     icon: "cards",
   },
   {
-    href: "/admin/expenses",
-    label: "Gastos fijos",
-    title: "Gastos fijos",
-    icon: "expenses",
-  },
-  {
     href: "/admin/loan",
     label: "Préstamo",
     title: "Préstamo UVA",

@@ -41,7 +41,6 @@ function expenseFromForm(formData: FormData) {
 export async function createExpense(formData: FormData) {
   await requireRoles([ROLES.ADMIN]);
   await db.insert(expenses).values(expenseFromForm(formData));
-  revalidatePath("/admin/expenses");
   revalidatePath("/");
 }
 
@@ -51,7 +50,6 @@ export async function updateExpense(id: string, formData: FormData) {
     .update(expenses)
     .set(expenseFromForm(formData))
     .where(eq(expenses.id, id));
-  revalidatePath("/admin/expenses");
   revalidatePath("/");
 }
 
@@ -59,6 +57,5 @@ export async function deleteExpense(id: string) {
   await requireRoles([ROLES.ADMIN]);
   // Los pagos asociados se borran en cascada.
   await db.delete(expenses).where(eq(expenses.id, id));
-  revalidatePath("/admin/expenses");
   revalidatePath("/");
 }
