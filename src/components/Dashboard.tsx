@@ -376,8 +376,6 @@ export function Dashboard(props: Props) {
             ))}
           </div>
           <div className="my-5 text-sm text-slate-500" aria-live="polite">
-            {nextMonth &&
-              "Proyección del próximo mes. Los pagos se confirman cuando comienza el mes."}
             {totals.unknownCount > 0 && (
               <p className="mt-1 text-xs text-amber-700">
                 {totals.unknownCount} concepto(s) sin monto. Los totales son
