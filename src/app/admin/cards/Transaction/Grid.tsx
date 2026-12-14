@@ -18,23 +18,41 @@ export default async function TransactionGrid({
 }: Props) {
   return (
     <div className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
-      <table className="w-full text-left">
-        <thead>
-          <tr className="sticky top-0 bg-cell text-black text-sm border-b border-slate-100">
-            <th className="px-5 py-3">Descripción</th>
-            <th>Categoría</th>
-            <th className="px-2 py-3">Inicio</th>
-            <th className="px-2 py-3 text-center">Cuotas</th>
-            <th className="px-2 py-3 text-right">Monto cuota</th>
-            <th />
+      <table className="w-full min-w-[42rem] text-left text-xs">
+        <caption className="sr-only">
+          Movimientos de la tarjeta seleccionada
+        </caption>
+        <thead className="sticky top-0 z-10 bg-slate-50 text-slate-500">
+          <tr className="border-b border-slate-200">
+            <th scope="col" className="px-3 py-2 font-medium">
+              Descripción
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Categoría
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Inicio
+            </th>
+            <th scope="col" className="px-3 py-2 text-center font-medium">
+              Cuotas
+            </th>
+            <th
+              scope="col"
+              className="px-3 py-2 text-right whitespace-nowrap font-medium"
+            >
+              Monto cuota
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              Acciones
+            </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-50">
+        <tbody className="divide-y divide-slate-100">
           {transactions.length === 0 && (
             <tr>
               <td
                 colSpan={6}
-                className="items-center justify-center px-5 py-5 text-center text-slate-400 italic text-sm"
+                className="px-3 py-12 text-center text-sm text-slate-500"
               >
                 <p>Sin movimientos para este período.</p>
               </td>
@@ -49,54 +67,51 @@ export default async function TransactionGrid({
             return (
               <tr
                 key={p.id}
-                className="group transition text-slate-500 hover:bg-slate-50/60"
+                className="h-12 text-slate-500 transition hover:bg-slate-50/60"
               >
-                <td className="pl-5 py-4 flex items-center justify-between gap-2">
-                  <div>
-                    <p className="font-bold text-slate-700 text-sm flex items-center gap-2">
-                      {p.description}
-                    </p>
-                    <p className="text-xxs text-slate-400 font-mono">
-                      ${p.totalAmount.toLocaleString("es-AR")} total
-                    </p>
-                  </div>
+                <td className="px-3 py-1.5">
+                  <p className="font-semibold text-slate-800">
+                    {p.description}
+                  </p>
+                  <p className="text-xxs text-slate-400 font-mono">
+                    ${p.totalAmount.toLocaleString("es-AR")} total
+                  </p>
                 </td>
-                <td className="px-2 py-4 text-sm">
-                  <span className="inline-flex items-center gap-2">
+                <td className="px-3 py-1.5">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                     <CategoryIcon size={14} category={p.category} />
                     {p.category}
                   </span>
                 </td>
-                <td className="px-2 py-4 text-xs font-medium text-slate-500">
+                <td className="px-3 py-1.5 whitespace-nowrap">
                   {p.startMonth + 1}/{p.startYear}
                 </td>
-                <td className="px-2 py-4 text-center">
-                  <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded-md text-xxs font-bold uppercase">
+                <td className="px-3 py-1.5 text-center">
+                  <span className="whitespace-nowrap rounded bg-slate-50 px-1.5 py-0.5 text-slate-600">
                     {installments === 1
                       ? "Mensual"
                       : `${currentInstallment} / ${installments}`}
                   </span>
                 </td>
-                <td className="px-2 py-4 text-right font-mono text-black text-sm">
+                <td className="px-3 py-1.5 text-right whitespace-nowrap font-mono font-semibold text-slate-800">
                   $
                   {installmentAmount.toLocaleString("es-AR", {
                     minimumFractionDigits: 2,
                   })}
                 </td>
-                <td className="pr-5 py-4">
-                  <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition">
+                <td className="px-3 py-1.5">
+                  <div className="flex items-center justify-end gap-1">
                     <EditPurchaseAction
                       cardId={activeCardId}
                       selectedIndex={index}
                       transaction={p}
                     />
-
-
-                    <DeleteButton onClick={async () => {
-                      "use server";
-                      await deletePurchase(p.id);
-                    }} />
-
+                    <DeleteButton
+                      onClick={async () => {
+                        "use server";
+                        await deletePurchase(p.id);
+                      }}
+                    />
                   </div>
                 </td>
               </tr>

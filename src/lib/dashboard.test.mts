@@ -145,11 +145,17 @@ test("expenses group by category and sort by name regardless of due date or paym
   );
 });
 
-test("cards keep pending-first ordering followed by due date and name", () => {
+test("cards group by bank and sort by name regardless of due date or payment status", () => {
   const data = fixture();
   data.cards.push(
-    { ...data.cards[0], id: "later", name: "Otra tarjeta", dueDay: 15 },
-    { ...data.cards[0], id: "alpha", name: "Alfa", dueDay: 10 },
+    {
+      ...data.cards[0],
+      id: "other-bank",
+      name: "Alfa",
+      bank: "Santander",
+      dueDay: 1,
+    },
+    { ...data.cards[0], id: "alpha", name: "Alfa", dueDay: 31 },
   );
   data.cardPayments = data.cards.map((card) => ({
     id: `payment-${card.id}`,
@@ -160,14 +166,14 @@ test("cards keep pending-first ordering followed by due date and name", () => {
     actualAmount: 50,
   }));
   data.purchases.push(
-    { ...data.purchases[0], id: "later-purchase", cardId: "later" },
+    { ...data.purchases[0], id: "other-bank-purchase", cardId: "other-bank" },
     { ...data.purchases[0], id: "alpha-purchase", cardId: "alpha" },
   );
 
   const rows = getMonthlyPayments(data, 10, 2026);
   assert.deepEqual(
     rows.filter((row) => row.type === "card").map((row) => row.entityId),
-    ["alpha", "card", "later", "empty"],
+    ["alpha", "empty", "card", "other-bank"],
   );
 });
 

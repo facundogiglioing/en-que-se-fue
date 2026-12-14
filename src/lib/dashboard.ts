@@ -96,15 +96,8 @@ export function getMonthlyPayments(
 
   return rows.sort((a, b) => {
     if (a.type !== b.type) return a.type === "expense" ? -1 : 1;
-    if (a.type === "expense") {
-      return (
-        a.detail.localeCompare(b.detail, "es") ||
-        a.name.localeCompare(b.name, "es")
-      );
-    }
     return (
-      Number(a.isPaid) - Number(b.isPaid) ||
-      a.dueDay - b.dueDay ||
+      a.detail.localeCompare(b.detail, "es") ||
       a.name.localeCompare(b.name, "es")
     );
   });
