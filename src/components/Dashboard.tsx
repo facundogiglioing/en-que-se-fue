@@ -6,7 +6,6 @@ import {
   ChevronDown,
   CreditCard,
   Pencil,
-  Zap,
 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { confirmCardPayment } from "@/actions/cardPayment";
@@ -19,6 +18,7 @@ import {
   type MonthlyPayment,
 } from "@/lib/dashboard";
 import { shiftMonthYear } from "@/lib/utils";
+import { CategoryIcon } from "./CategoryIcon";
 import {
   type ModalData,
   PaymentConfirmModal,
@@ -136,7 +136,6 @@ function PaymentRow({
     [],
   );
 
-  const Icon = row.type === "card" ? CreditCard : Zap;
   return (
     <tr className="grid grid-cols-[minmax(0,1fr)_auto] items-center border-t border-slate-100 text-sm sm:table-row">
       <th
@@ -145,7 +144,11 @@ function PaymentRow({
       >
         <div className="flex items-center gap-3">
           <span className="hidden rounded-lg bg-slate-50 p-2 text-slate-400 sm:block">
-            <Icon size={16} />
+            {row.type === "card" ? (
+              <CreditCard size={16} />
+            ) : (
+              <CategoryIcon category={row.detail} size={16} />
+            )}
           </span>
           <div>
             <span className="font-semibold text-slate-800">{row.name}</span>
@@ -294,8 +297,14 @@ export function Dashboard(props: Props) {
     .filter((group) => group.rows.length > 0)
     .sort(
       (a, b) =>
-        (a.rows.find((row) => !row.isPaid)?.dueDay ?? 32) -
-        (b.rows.find((row) => !row.isPaid)?.dueDay ?? 32),
+        Math.min(
+          32,
+          ...a.rows.filter((row) => !row.isPaid).map((row) => row.dueDay),
+        ) -
+        Math.min(
+          32,
+          ...b.rows.filter((row) => !row.isPaid).map((row) => row.dueDay),
+        ),
     );
   return (
     <div className="flex h-full min-h-0 flex-col text-slate-800">

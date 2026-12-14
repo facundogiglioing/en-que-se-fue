@@ -116,22 +116,59 @@ test("unconfirmed records do not mark a concept paid or use an actual amount", (
   assert.equal(rent?.amount, 1000);
 });
 
-test("due dates clamp to the last day of the month and pending rows sort first", () => {
+test("due dates clamp to the last day of the month", () => {
   const data = fixture();
-  data.payments = [
-    {
-      id: "paid",
-      expenseId: "rent",
-      month: 1,
-      year: 2028,
-      isPaid: true,
-      actualAmount: 1000,
-    },
-  ];
   const rows = getMonthlyPayments(data, 1, 2028);
-  assert.equal(rows[0].entityId, "service");
-  assert.equal(rows[0].dueDay, 29);
-  assert.equal(rows.at(-1)?.entityId, "rent");
+  assert.equal(rows.find((row) => row.entityId === "service")?.dueDay, 29);
+});
+
+test("expenses group by category and sort by name regardless of due date or payment status", () => {
+  const data = fixture();
+  data.expenses.push(
+    { id: "water", name: "Agua", category: "Servicios", dueDate: 25 },
+    { id: "health", name: "Prepaga", category: "Salud", dueDate: 1 },
+    { id: "education", name: "Curso", category: "Educación", dueDate: 20 },
+  );
+  data.payments.push({
+    id: "paid-water",
+    expenseId: "water",
+    month: 10,
+    year: 2026,
+    isPaid: true,
+    actualAmount: 100,
+  });
+
+  const rows = getMonthlyPayments(data, 10, 2026);
+  assert.deepEqual(
+    rows.filter((row) => row.type === "expense").map((row) => row.entityId),
+    ["education", "rent", "health", "water", "service"],
+  );
+});
+
+test("cards keep pending-first ordering followed by due date and name", () => {
+  const data = fixture();
+  data.cards.push(
+    { ...data.cards[0], id: "later", name: "Otra tarjeta", dueDay: 15 },
+    { ...data.cards[0], id: "alpha", name: "Alfa", dueDay: 10 },
+  );
+  data.cardPayments = data.cards.map((card) => ({
+    id: `payment-${card.id}`,
+    cardId: card.id,
+    month: 10,
+    year: 2026,
+    isPaid: card.id === "empty",
+    actualAmount: 50,
+  }));
+  data.purchases.push(
+    { ...data.purchases[0], id: "later-purchase", cardId: "later" },
+    { ...data.purchases[0], id: "alpha-purchase", cardId: "alpha" },
+  );
+
+  const rows = getMonthlyPayments(data, 10, 2026);
+  assert.deepEqual(
+    rows.filter((row) => row.type === "card").map((row) => row.entityId),
+    ["alpha", "card", "later", "empty"],
+  );
 });
 
 test("arrears projects December consumptions into January and matches payment year", () => {
