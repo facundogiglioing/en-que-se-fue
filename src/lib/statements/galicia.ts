@@ -121,6 +121,32 @@ function extractDebtTransferMovements(lines: string[]): StatementMovement[] {
   return movements;
 }
 
+function extractConsolidatedMovements(lines: string[]): StatementMovement[] {
+  const startIndex = lines.findIndex((line) => /^CONSOLIDADO\b/i.test(line));
+  if (startIndex === -1) return [];
+
+  let endIndex = lines.findIndex(
+    (line, index) => index > startIndex && /DETALLE DEL CONSUMO/i.test(line),
+  );
+  if (endIndex === -1) endIndex = lines.length;
+
+  const movements: StatementMovement[] = [];
+  for (let i = startIndex + 1; i < endIndex; i++) {
+    if (/^\d{2}-\d{2}-\d{2}\s+SU PAGO EN (?:PESOS|USD)\b/i.test(lines[i])) {
+      continue;
+    }
+    // These have their own conversion logic in extractDebtTransferMovements.
+    if (/^\d{2}-\d{2}-\d{2}\s+TRANSFERENCIA DEUDA\b/i.test(lines[i])) {
+      continue;
+    }
+
+    const movement = parseMovementLine(lines[i]);
+    if (movement) movements.push(movement);
+  }
+
+  return movements;
+}
+
 function extractMovements(lines: string[]): StatementMovement[] {
   const startIndex = lines.findIndex((line) =>
     /DETALLE DEL CONSUMO/i.test(line),
@@ -171,6 +197,7 @@ export const galiciaVisaParser: StatementParser = {
       },
       movements: [
         ...extractDebtTransferMovements(lines),
+        ...extractConsolidatedMovements(lines),
         ...extractMovements(lines),
       ],
     };

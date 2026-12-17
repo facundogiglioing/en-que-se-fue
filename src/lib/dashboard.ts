@@ -94,12 +94,13 @@ export function getMonthlyPayments(
     });
   }
 
-  return rows.sort(
-    (a, b) =>
-      Number(a.isPaid) - Number(b.isPaid) ||
-      a.dueDay - b.dueDay ||
-      a.name.localeCompare(b.name, "es"),
-  );
+  return rows.sort((a, b) => {
+    if (a.type !== b.type) return a.type === "expense" ? -1 : 1;
+    return (
+      a.detail.localeCompare(b.detail, "es") ||
+      a.name.localeCompare(b.name, "es")
+    );
+  });
 }
 
 export function getMonthlyTotals(rows: MonthlyPayment[]) {

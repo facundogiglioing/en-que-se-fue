@@ -1,6 +1,5 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Button } from "@/components/base/Button";
-import HeaderBase from "@/components/PanelHeader";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { shiftIndex } from "../utils";
 import AddPurchaseAction from "./AddPurchaseAction";
 import DeleteLastStatementAction from "./DeleteLastStatementAction";
@@ -28,10 +27,6 @@ export default function TransactionHeader({
     maximumFractionDigits: 2,
   });
 
-  const subTitle = consumptionPeriodLabel
-    ? `Total: ${formattedTotal} · Mes vencido: consumos de ${consumptionPeriodLabel}`
-    : `Total: ${formattedTotal}`;
-
   const Actions = () => {
     const basePath =
       cardId && cardId !== "0" ? `/admin/cards/${cardId}` : "/admin/cards";
@@ -40,23 +35,23 @@ export default function TransactionHeader({
 
     return (
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button
-          type="button"
-          variant="danger"
+        <Link
+          aria-label="Mes anterior"
+          className="rounded border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50"
           href={`${basePath}/${prevIndex}`}
         >
-          <ArrowLeft size={18} />
-        </Button>
-        <span className="w-28 whitespace-nowrap rounded-lg bg-slate-100 px-3 py-2 text-center text-xs uppercase text-slate-900 sm:w-40">
+          <ChevronLeft size={14} />
+        </Link>
+        <span className="whitespace-nowrap rounded bg-slate-50 px-2 py-1.5 text-center text-xs font-medium text-slate-700">
           {selectedPeriodLabel}
         </span>
-        <Button
-          type="button"
-          variant="danger"
+        <Link
+          aria-label="Mes siguiente"
+          className="rounded border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50"
           href={`${basePath}/${nextIndex}`}
         >
-          <ArrowRight size={18} />
-        </Button>
+          <ChevronRight size={14} />
+        </Link>
         <AddPurchaseAction cardId={cardId} selectedIndex={selectedIndex} />
         <UploadStatementAction
           cardId={cardId}
@@ -69,6 +64,22 @@ export default function TransactionHeader({
   };
 
   return (
-    <HeaderBase title="Movimientos" subTitle={subTitle} actions={<Actions />} />
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-3 py-2.5">
+      <div>
+        <h2 className="text-sm font-semibold text-slate-800">Movimientos</h2>
+        <p className="mt-1 text-xs text-slate-500">
+          Total:{" "}
+          <span className="font-mono font-semibold text-slate-800">
+            {formattedTotal}
+          </span>
+        </p>
+        {consumptionPeriodLabel && (
+          <p className="mt-1 text-xs text-amber-700">
+            Mes vencido: consumos de {consumptionPeriodLabel}
+          </p>
+        )}
+      </div>
+      <Actions />
+    </div>
   );
 }
